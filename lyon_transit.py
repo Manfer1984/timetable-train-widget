@@ -20,6 +20,7 @@ so you only need to look them up once.
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, date
@@ -43,8 +44,15 @@ def api_get(path, params=None):
     if params:
         url += "?" + urllib.parse.urlencode(params, doseq=True)
     req = urllib.request.Request(url, headers={"Authorization": token})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            sys.exit("Navitia rejected the token (401). Check NAVITIA_TOKEN at navitia.io.")
+        sys.exit(f"Navitia error {e.code}: {e.reason}")
+    except urllib.error.URLError as e:
+        sys.exit(f"Network error: {e.reason}")
 
 
 def load_stops():
