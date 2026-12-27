@@ -3,9 +3,10 @@ widget for Android and iphone that allows to recover information about a timetab
 
 ## Status
 
-Work in progress. `lyon_transit.py` is a script that reads realtime departures from the
-[Navitia API](https://www.navitia.io) (free token). It is the data backend for a phone widget;
-the Android and iPhone widgets are not built yet.
+Work in progress. `tcl_passages.py` (tram) and `ter_trains.py` (train) are the data backend for a
+phone widget; the Android and iPhone widgets are not built yet.
+
+Both need Python 3.9+ and time zone data. On Termux (Android) run `pip install tzdata`.
 
 
 ## TCL tram passages (T3 and T6, Gare de Villeurbanne)
@@ -20,24 +21,35 @@ python3 tcl_passages.py          # next passages, Paris time
 python3 tcl_passages.py --json   # JSON for a widget
 ```
 
+Each passage is `live` (the feed's Expected time) or `scheduled` (no live time, so the Aimed time;
+only its time of day is used, because some Aimed dates in the feed are a day early). They are listed
+in order of the next passages after now, including after midnight; older ones are dropped.
+
 ## TER trains Part-Dieu - Bourgoin-Jallieu
 
-Shows the first 3 trains from Part-Dieu to Bourgoin-Jallieu from 05:00, and every train from
-Bourgoin arriving at Part-Dieu between 17:00 and 18:00. No login needed.
+Shows the first 3 trains from Part-Dieu to Bourgoin-Jallieu, and every train from Bourgoin
+arriving at Part-Dieu from 17:00 up to, but not including, 18:00. No login needed.
+
+Morning rule: if the date is today, the list starts at the later of 05:00 and now (so later in the
+day it shows the next 3 trains). For any other date it starts at 05:00. The cut uses the scheduled
+departure, so a late train whose scheduled time has passed is not listed.
 
 ```bash
 python3 ter_trains.py          # today, Paris time
 python3 ter_trains.py --json   # JSON for a widget
 python3 ter_trains.py --date 2026-12-28
+python3 ter_trains.py --now 06:30                # pretend it is 06:30 today
+python3 ter_trains.py --now 2026-12-28T06:30
 pip install gtfs-realtime-bindings   # optional, for delays
 ```
 
 Times come from the static SNCF GTFS timetable (about 5 MB, cached in `cache/`, refreshed daily).
 Delays come from the SNCF realtime feed, which only covers roughly the next 60 minutes; other
-trains show "no realtime".
+trains show "no realtime". Trips are matched on the trip ID without its last field (a date that
+differs between the two feeds). Trains added only in the realtime feed are not shown.
 
 ## Notes
 
-- T3 uses stop 35664. T6 uses 48283 (outbound) and 48284 (inbound).
+- T3 uses stops 35664 (outbound) and 35665 (inbound). T6 uses 48283 (outbound) and 48284 (inbound).
 - TER trains (Part-Dieu - Bourgoin-Jallieu) are in `ter_trains.py`; see the section above.
 - The stop names come from the TCL GTFS file (2022); the live feed uses the same IDs.

@@ -15,20 +15,22 @@ Usage:
     python3 tcl_passages.py --json     # JSON for a widget
 """
 import base64
+import http.client
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 URL = "https://data.grandlyon.com/siri-lite/2.0/estimated-timetables.json"
 PARIS = ZoneInfo("Europe/Paris")
 
 # Stop IDs from the TCL GTFS file (stop_name "Gare de Villeurbanne").
-# 35664 is used by T3 (outbound). T6 uses 48283 (outbound) and 48284 (inbound).
-GARE_VILLEURBANNE = {"35664": "T3", "48283": "T6", "48284": "T6"}
+# T3 uses 35664 (outbound) and 35665 (inbound). T6 uses 48283 (outbound) and 48284 (inbound).
+GARE_VILLEURBANNE = {"35664": "T3", "35665": "T3", "48283": "T6", "48284": "T6"}
 LINES = {"T3", "T6"}
 STOP_PREFIX = "ActIV:StopArea:SP:"
 STOP_SUFFIX = ":SYTRAL"
@@ -39,63 +41,114 @@ def fetch():
     user, pwd = os.environ.get("TCL_USER"), os.environ.get("TCL_PASSWORD")
     if user and pwd:
         token = base64.b64encode(f"{user}:{pwd}".encode()).decode()
-        req.add_header("Authorization", f"Basic {token}")
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code == 401:
-            sys.exit("Access refused (401). Check TCL_USER and TCL_PASSWORD (Data platform account).")
-        sys.exit(f"Data Grand Lyon error {e.code}: {e.reason}")
-    except urllib.error.URLError as e:
-        sys.exit(f"Network error: {e.reason}")
+        # Unredirected: the login must not follow a redirect to another address.
+        req.add_unredirected_header("Authorization", f"Basic {token}")
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)
 
 
-def to_paris(ts):
-    """ISO time from the feed (UTC, ends in Z) -> 'HH:MM' in Paris time."""
-    dt = datetime.strptime(ts.replace("Z", "+00:00")[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-    return dt.astimezone(PARIS).strftime("%H:%M")
+def parse_utc(ts):
+    """ISO time from the feed (usually ends in Z) -> aware UTC datetime."""
+    dt = datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    offset = re.search(r"([+-])(\d\d):?(\d\d)$", ts)
+    if offset:
+        sign = 1 if offset[1] == "+" else -1
+        dt -= sign * timedelta(hours=int(offset[2]), minutes=int(offset[3]))
+    return dt
 
 
-def passages(data):
-    journeys = data["Siri"]["ServiceDelivery"]["EstimatedTimetableDelivery"][0]["EstimatedJourneyVersionFrame"][0]["EstimatedVehicleJourney"]
+def near(dt, now):
+    """Keep the time of day of `dt`, on the day that puts it closest to `now`.
+
+    Some Aimed times in the feed are dated a day early, so their date is ignored.
+    """
+    same_day = now.replace(hour=dt.hour, minute=dt.minute, second=dt.second, microsecond=0)
+    return min((same_day + timedelta(days=d) for d in (-1, 0, 1)), key=lambda c: abs(c - now))
+
+
+def call_time(call, arriving_only, now):
+    """(UTC datetime, "live" or "scheduled") for one call, or (None, None)."""
+    kinds = ("ArrivalTime", "DepartureTime") if arriving_only else ("DepartureTime", "ArrivalTime")
+    for prefix, source in (("Expected", "live"), ("Aimed", "scheduled")):
+        for kind in kinds:
+            value = call.get(prefix + kind)
+            if value:
+                dt = parse_utc(value)
+                return (dt if source == "live" else near(dt, now)), source
+    return None, None
+
+
+def journeys(data):
+    """Every vehicle journey of every delivery and frame.
+
+    A reply without Siri/ServiceDelivery is broken (KeyError); missing frames just give nothing.
+    """
+    delivery = data["Siri"]["ServiceDelivery"]
+    for d in delivery.get("EstimatedTimetableDelivery") or []:
+        for frame in d.get("EstimatedJourneyVersionFrame") or []:
+            yield from frame.get("EstimatedVehicleJourney") or []
+
+
+def passages(all_journeys, now):
     rows = []
-    for j in journeys:
-        line = j["LineRef"]["value"].split("::")[-1].split(":")[0]
+    for j in all_journeys:
+        line = j.get("LineRef", {}).get("value", "").split("::")[-1].split(":")[0]
         if line not in LINES:
             continue
-        for call in j["EstimatedCalls"]["EstimatedCall"]:
-            stop = call["StopPointRef"]["value"]
+        destination = j.get("DestinationRef", {}).get("value", "").split(":")
+        destination_id = destination[-2] if len(destination) > 1 else None
+        for call in j.get("EstimatedCalls", {}).get("EstimatedCall") or []:
+            stop = call.get("StopPointRef", {}).get("value", "")
             if not (stop.startswith(STOP_PREFIX) and stop.endswith(STOP_SUFFIX)):
                 continue
             stop_id = stop[len(STOP_PREFIX):-len(STOP_SUFFIX)]
             if stop_id not in GARE_VILLEURBANNE:
                 continue
-            when = call.get("ExpectedDepartureTime") or call.get("ExpectedArrivalTime")
-            rows.append({
+            when, source = call_time(call, destination_id == stop_id, now)
+            rows.append((when, {
                 "line": line,
                 "stop_id": stop_id,
-                "direction": j["DirectionRef"]["value"],
-                "destination_id": j["DestinationRef"]["value"].split(":")[-2],
-                "time": to_paris(when) if when else None,
-                "cancelled": bool(call.get("Cancellation")),
-            })
-    # Sort: timed passages first, in time order; untimed last.
-    rows.sort(key=lambda r: (r["time"] is None, r["time"] or "", r["line"]))
-    return rows
+                "direction": j.get("DirectionRef", {}).get("value", ""),
+                "destination_id": destination_id,
+                "time": when.astimezone(PARIS).strftime("%H:%M") if when else None,
+                "source": source,
+                "cancelled": bool(j.get("Cancellation") or call.get("Cancellation")),
+            }))
+    # Rule: next passages after now, in order of the full UTC datetime (not the "HH:MM"
+    # text), so 00:05 comes after 23:55. Passages more than 1 minute old are dropped;
+    # calls without any time go last.
+    limit = now - timedelta(minutes=1)
+    rows = [(w, r) for w, r in rows if w is None or w >= limit]
+    rows.sort(key=lambda x: (x[0] is None, x[0] or now, x[1]["line"]))
+    return [r for _, r in rows]
 
 
 def main(argv):
-    rows = passages(fetch())
+    try:
+        all_journeys = list(journeys(fetch()))
+        rows = passages(all_journeys, datetime.now(timezone.utc))
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            sys.exit("Access refused (401). Check TCL_USER and TCL_PASSWORD (Data platform account).")
+        sys.exit(f"Data Grand Lyon error {e.code}: {e.reason}")
+    except (OSError, http.client.HTTPException) as e:
+        sys.exit(f"Network error: {getattr(e, 'reason', e) or type(e).__name__}")
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        sys.exit(f"Broken reply from Data Grand Lyon ({type(e).__name__}).")
+    if not all_journeys:
+        # On stderr with --json so that stdout stays valid JSON.
+        print("No data in the feed.", file=sys.stderr if "--json" in argv else sys.stdout)
     if "--json" in argv:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
     if not rows:
-        print("No T3/T6 passages at Gare de Villeurbanne in the feed right now.")
+        if all_journeys:
+            print("No T3/T6 passages at Gare de Villeurbanne in the feed right now.")
         return
     for r in rows:
         when = r["time"] or "no time"
-        flag = "  (cancelled)" if r["cancelled"] else ""
+        flag = "  (scheduled)" if r["source"] == "scheduled" else ""
+        flag += "  (cancelled)" if r["cancelled"] else ""
         print(f"{when:>8}  {r['line']}  {r['direction']:<8} stop {r['stop_id']}{flag}")
 
 
