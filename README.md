@@ -7,21 +7,21 @@ Work in progress. `lyon_transit.py` is a script that reads realtime departures f
 [Navitia API](https://www.navitia.io) (free token). It is the data backend for a phone widget;
 the Android and iPhone widgets are not built yet.
 
-## Script
 
-Requires Python 3 (standard library only). On Android, use Termux (`pkg install python`).
+## TCL tram passages (T3 and T6, Gare de Villeurbanne)
+
+Source: Data Grand Lyon, SIRI Lite estimated timetables. Needs the Data platform login
+(not the GrandLyon Connect password; set it on the forgotten-password page at data.grandlyon.com).
 
 ```bash
-export NAVITIA_TOKEN="your-free-token"
-python3 lyon_transit.py stop "Villeurbanne"   # find stop ids
-python3 lyon_transit.py board                 # T3 and T6 at Gare de Villeurbanne, next 2 hours
-python3 lyon_transit.py trains                # Part-Dieu -> Bourgoin (first 3 this morning), Part-Dieu 17:00-18:00
-python3 lyon_transit.py board --json          # JSON output for a widget
+export TCL_USER="your-data-platform-username"
+export TCL_PASSWORD="your-data-platform-password"
+python3 tcl_passages.py          # next passages, Paris time
+python3 tcl_passages.py --json   # JSON for a widget
 ```
-
-Stop ids are cached in `stops.json` after the first lookup.
 
 ## Notes
 
-- The stop and line names are matched by text search; check the first match for each stop.
-- The script has not yet been run against live data. Check the output before relying on it.
+- T3 uses stop 35664. T6 uses 48283 (outbound) and 48284 (inbound).
+- TER Part-Dieu to Bourgoin-Jallieu is not built yet.
+- The stop names come from the TCL GTFS file (2022); the live feed uses the same IDs.

@@ -20,6 +20,15 @@ page redirects to another domain. It is dropped for now.
 No GTFS-RT feed for TCL was confirmed. Stop and line IDs for T3/T6 at Gare de Villeurbanne
 are not confirmed in any feed.
 
+## Status update (2026-12-27)
+
+- Data Grand Lyon login works (Data platform account, HTTP Basic auth).
+- TCL realtime: `tcl_passages.py` reads the estimated-timetables feed and prints the next T3 and T6
+  passages at Gare de Villeurbanne. Stops: T3 35664; T6 48283 (outbound) and 48284 (inbound).
+- Stop names come from the TCL GTFS file (dated 2022); the live feed uses the same IDs.
+- TER Part-Dieu to Bourgoin is not done yet. Its GTFS-RT source is still unverified.
+- `lyon_transit.py` (Navitia) is obsolete and was removed.
+
 ## Steps
 
 1. **Allow the portals** (needs user approval): transport.data.gouv.fr, data.grandlyon.com,
