@@ -20,8 +20,24 @@ python3 tcl_passages.py          # next passages, Paris time
 python3 tcl_passages.py --json   # JSON for a widget
 ```
 
+## TER trains Part-Dieu - Bourgoin-Jallieu
+
+Shows the first 3 trains from Part-Dieu to Bourgoin-Jallieu from 05:00, and every train from
+Bourgoin arriving at Part-Dieu between 17:00 and 18:00. No login needed.
+
+```bash
+python3 ter_trains.py          # today, Paris time
+python3 ter_trains.py --json   # JSON for a widget
+python3 ter_trains.py --date 2026-12-28
+pip install gtfs-realtime-bindings   # optional, for delays
+```
+
+Times come from the static SNCF GTFS timetable (about 5 MB, cached in `cache/`, refreshed daily).
+Delays come from the SNCF realtime feed, which only covers roughly the next 60 minutes; other
+trains show "no realtime".
+
 ## Notes
 
 - T3 uses stop 35664. T6 uses 48283 (outbound) and 48284 (inbound).
-- TER Part-Dieu to Bourgoin-Jallieu is not built yet.
+- TER trains (Part-Dieu - Bourgoin-Jallieu) are in `ter_trains.py`; see the section above.
 - The stop names come from the TCL GTFS file (2022); the live feed uses the same IDs.

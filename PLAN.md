@@ -26,7 +26,7 @@ are not confirmed in any feed.
 - TCL realtime: `tcl_passages.py` reads the estimated-timetables feed and prints the next T3 and T6
   passages at Gare de Villeurbanne. Stops: T3 35664; T6 48283 (outbound) and 48284 (inbound).
 - Stop names come from the TCL GTFS file (dated 2022); the live feed uses the same IDs.
-- TER Part-Dieu to Bourgoin is not done yet. Its GTFS-RT source is still unverified.
+- TER trains: `ter_trains.py` reads the SNCF static timetable and the GTFS-RT trip updates (about 60 minutes ahead). Done and checked against live data.
 - `lyon_transit.py` (Navitia) is obsolete and was removed.
 
 ## Steps
