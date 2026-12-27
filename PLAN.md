@@ -39,3 +39,41 @@ below for what works now.)
 ## Open questions for the user
 
 - Do you want the widget on the phone only, or a small server that runs the scripts and serves JSON?
+
+## Widget plan (iPhone and Android)
+
+Principle: the phones never hold the Data Grand Lyon login and never run Python.
+A job builds a small JSON file, and each widget reads that file.
+
+### Architecture
+1. **Collector (server side):** runs `tcl_passages.py` and `ter_trains.py` every 5 to 10 minutes,
+   and writes `passages.json` (TCL T3/T6 at Gare de Villeurbanne) and `trains.json` (TER Part-Dieu / Bourgoin).
+   Credentials (TCL_USER, TCL_PASSWORD) live only on this side.
+2. **Publication:** the JSON is served over HTTPS at a fixed URL. It holds only times, no login.
+3. **Widgets:** iPhone reads the JSON with Scriptable; Android reads it with a native Glance widget.
+
+### Where the collector runs (decision needed)
+- **GitHub Actions (recommended):** free, runs on a schedule, stores the TCL login as a repository secret,
+  and publishes the JSON to GitHub Pages. Scheduled runs can be delayed by a few minutes; that is fine for timetables.
+- **Home PC:** works only while it is on, so not reliable for widgets.
+- **Small server or VPS:** reliable, but has a monthly cost.
+
+### Refresh reality
+- iPhone and Android widgets do not refresh every minute. Android Glance refreshes at most every 15 minutes.
+  The data is good enough for timetables, but it is not second-by-second.
+- TER realtime only covers about the next 60 minutes; the widget should show the scheduled time when there is no delay.
+
+### Steps
+1. Add a GitHub Actions workflow: run both scripts, write `docs/passages.json` and `docs/trains.json`,
+   publish with GitHub Pages. Store TCL_USER and TCL_PASSWORD as secrets. Check the public JSON has no login.
+2. **iPhone:** a Scriptable script that downloads both JSON files and shows the next passages in a
+   small or medium widget. Check Scriptable's docs first (not yet verified from this session).
+3. **Android:** a small Kotlin app with a Glance widget that downloads the same JSON, refreshed by WorkManager.
+   Termux with Termux:Widget can be a quick test only, since it is fragile.
+4. Test each widget on a real phone during service hours; check the stale-data message when the JSON is old.
+5. Attribution: the data is under the Mobilité licence (TCL) and ODbL (SNCF); show "Source: Data Grand Lyon / SNCF"
+   in the widget or README.
+
+### Open decisions
+- GitHub Actions and GitHub Pages (recommended), or another host?
+- Build the iPhone widget first, or the Android one?
