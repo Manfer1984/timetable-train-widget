@@ -70,10 +70,13 @@ class LyonWidgetProvider : AppWidgetProvider() {
 }
 
 // null = erreur (réseau, JSON invalide ou délai dépassé).
+@Volatile private var lastError: String = ""
+
 private fun loadWithDeadline(executor: ExecutorService): Snapshot? =
     try {
         executor.submit<Snapshot> { load() }.get(DEADLINE_S, TimeUnit.SECONDS)
     } catch (e: Exception) {
+        lastError = (e.cause ?: e).toString().take(180)
         null
     }
 
@@ -168,7 +171,7 @@ private fun RemoteViews.trains(ids: IntArray, trains: List<String>) {
 
 private fun render(context: Context, s: Snapshot?): RemoteViews {
     if (s == null) {
-        return message(context, "Données indisponibles", "Vérifiez la connexion.", RED)
+        return message(context, "Données indisponibles", lastError.ifEmpty { "Vérifiez la connexion." }, RED)
     }
     val views = RemoteViews(context.packageName, R.layout.widget_lyon)
     views.line(R.id.title, "Villeurbanne · Part-Dieu", WHITE)
