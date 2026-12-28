@@ -4,7 +4,7 @@ TER trains between Lyon Part-Dieu and Bourgoin-Jallieu.
 
 - To Bourgoin: the first 3 trains leaving Part-Dieu from 05:00, or from now if the
   date is today and it is later than 05:00.
-- To Part-Dieu: every train from Bourgoin arriving at Part-Dieu in [17:00, 18:00).
+- To Part-Dieu: every train from Bourgoin arriving at Part-Dieu in [17:00, 19:00).
 
 Timetable: SNCF GTFS zip (about 5 MB), downloaded into ./cache/ next to this
 script and refreshed when older than 24 hours.
@@ -41,6 +41,9 @@ RT_URL = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-update
 CACHE = Path(__file__).resolve().parent / "cache" / "sncf_gtfs.zip"
 MAX_AGE = 24 * 3600
 PARIS = ZoneInfo("Europe/Paris")
+
+MORNING_COUNT = 3  # trains listed to Bourgoin
+EVENING_HOURS = (17, 19)  # arrivals at Part-Dieu in [17:00, 19:00), all of them
 
 PART_DIEU = "StopPoint:OCETrain TER-87723197"
 BOURGOIN = "StopPoint:OCETrain TER-87723429"
@@ -137,10 +140,11 @@ def select(trains, day, cutoff):
     to_bourgoin = sorted(
         (t for t in trains if t["from"] == PART_DIEU and t["departure"] >= cutoff),
         key=lambda t: t["departure"],
-    )[:3]
+    )[:MORNING_COUNT]
+    first, last = (start.replace(hour=h) for h in EVENING_HOURS)
     to_part_dieu = sorted(
         (t for t in trains
-         if t["from"] == BOURGOIN and start.replace(hour=17) <= t["arrival"] < start.replace(hour=18)),
+         if t["from"] == BOURGOIN and first <= t["arrival"] < last),
         key=lambda t: t["arrival"],
     )
     return to_bourgoin, to_part_dieu
@@ -241,8 +245,8 @@ def main():
     if args.json:
         print(json.dumps(result, indent=2))
         return
-    for key, title in (("to_bourgoin", f"Part-Dieu -> Bourgoin-Jallieu (first 3 from {cutoff:%H:%M})"),
-                       ("to_part_dieu", "Bourgoin-Jallieu -> Part-Dieu (arriving 17:00-18:00)")):
+    for key, title in (("to_bourgoin", f"Part-Dieu -> Bourgoin-Jallieu (first {MORNING_COUNT} from {cutoff:%H:%M})"),
+                       ("to_part_dieu", "Bourgoin-Jallieu -> Part-Dieu (arriving 17:00-19:00)")):
         print(f"{title}, {result['date']}")
         print("\n".join(line(t) for t in result[key]) or "  no train")
 

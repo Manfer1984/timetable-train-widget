@@ -3,129 +3,824 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="10dp"
-    android:background="#14171F">
+    android:padding="12dp"
+    android:background="@drawable/bg_card">
 
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/status_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:textColor="#FFFFFF"
-        android:textSize="13sp"
+        android:textSize="15sp"
         android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="Villeurbanne · Part-Dieu" />
-
+        android:visibility="gone" />
     <TextView
-        android:id="@+id/tram_t3"
+        android:id="@+id/status_detail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="#9AA0A6"
         android:textSize="13sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/tram_t6"
+        android:layout_marginTop="4dp"
+        android:text="Chargement…" />
+    <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/bj_header"
+        android:orientation="horizontal"
+        android:baselineAligned="true"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:text="Villeurbanne" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#9AA0A6"
+            android:textSize="12sp"
+            android:layout_marginStart="8dp"
+            android:text="Part-Dieu" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/body"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFA000"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="Vers Bourgoin (matin)" />
-
-    <TextView
-        android:id="@+id/bj_1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/bj_2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/bj_3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/pd_header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFA000"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="Vers Part-Dieu (arrivée 17h-18h)" />
-
-    <TextView
-        android:id="@+id/pd_1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/pd_2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/pd_3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/pd_4"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFA000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginTop="4dp"
+            android:fontFeatureSettings="smcp"
+            android:text="TRAM" />
+        <LinearLayout
+            android:id="@+id/t3_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_t3"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="T3" />
+            <TextView
+                android:id="@+id/t3_stop_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/t3_time_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/t3_arrow_1"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/t3_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_t3"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="T3" />
+            <TextView
+                android:id="@+id/t3_stop_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/t3_time_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/t3_arrow_2"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/t3_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_t3"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="T3" />
+            <TextView
+                android:id="@+id/t3_stop_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/t3_time_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/t3_arrow_3"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/t6_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_t6"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="T6" />
+            <TextView
+                android:id="@+id/t6_stop_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/t6_time_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/t6_arrow_1"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/t6_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_t6"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="T6" />
+            <TextView
+                android:id="@+id/t6_stop_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/t6_time_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/t6_arrow_2"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/t6_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_t6"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="T6" />
+            <TextView
+                android:id="@+id/t6_stop_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/t6_time_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/t6_arrow_3"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFA000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginTop="6dp"
+            android:fontFeatureSettings="smcp"
+            android:text="BUS · MONTCHAT PLACE RONDE" />
+        <LinearLayout
+            android:id="@+id/tb_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_tb12"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="TB12" />
+            <TextView
+                android:id="@+id/tb_stop_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/tb_time_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tb_arrow_1"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/tb_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_tb12"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="TB12" />
+            <TextView
+                android:id="@+id/tb_stop_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/tb_time_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tb_arrow_2"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/tb_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:layout_width="38dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_tb12"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="TB12" />
+            <TextView
+                android:id="@+id/tb_stop_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/tb_time_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tb_arrow_3"
+                android:layout_width="18dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:gravity="end" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFA000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginTop="6dp"
+            android:fontFeatureSettings="smcp"
+            android:text="TRAIN → BOURGOIN" />
+        <LinearLayout
+            android:id="@+id/bj_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/bj_time_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/bj_sep_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/bj_other_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/bj_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/bj_time_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/bj_sep_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/bj_other_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/bj_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/bj_time_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/bj_sep_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/bj_other_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFA000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginTop="6dp"
+            android:fontFeatureSettings="smcp"
+            android:text="Vers Part-Dieu (arrivée 17h–19h)" />
+        <LinearLayout
+            android:id="@+id/pd_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/pd_time_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/pd_sep_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/pd_other_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/pd_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/pd_time_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/pd_sep_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/pd_other_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/pd_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/pd_time_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/pd_sep_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/pd_other_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/pd_row_4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp">
+            <TextView
+                android:id="@+id/pd_time_4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/pd_sep_4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_marginStart="8dp" />
+            <TextView
+                android:id="@+id/pd_other_4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#9AA0A6"
+                android:textSize="11sp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end" />
+        </LinearLayout>
+    </LinearLayout>
     <TextView
         android:id="@+id/footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#9E9E9E"
-        android:textSize="9sp"
+        android:includeFontPadding="false"
         android:maxLines="1"
-        android:ellipsize="end" />
+        android:textColor="#9AA0A6"
+        android:textSize="10sp"
+        android:layout_marginTop="4dp"
+        android:visibility="gone" />
 </LinearLayout>

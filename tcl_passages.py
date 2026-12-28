@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Next passages of TCL tram lines T3 and T6 at Gare de Villeurbanne.
+Next passages of TCL trams T3 and T6 at Gare de Villeurbanne and bus TB12 at Montchat Place Ronde.
 
 Source: Data Grand Lyon "Positions en temps réel ... TCL" (SIRI Lite), estimated timetables:
     https://data.grandlyon.com/siri-lite/2.0/estimated-timetables.json
@@ -28,10 +28,14 @@ from zoneinfo import ZoneInfo
 URL = "https://data.grandlyon.com/siri-lite/2.0/estimated-timetables.json"
 PARIS = ZoneInfo("Europe/Paris")
 
-# Stop IDs from the TCL GTFS file (stop_name "Gare de Villeurbanne").
-# T3 uses 35664 (outbound) and 35665 (inbound). T6 uses 48283 (outbound) and 48284 (inbound).
-GARE_VILLEURBANNE = {"35664": "T3", "35665": "T3", "48283": "T6", "48284": "T6"}
-LINES = {"T3", "T6"}
+# Stop IDs from the TCL GTFS file -> stop_name. Outbound / inbound:
+# T3 35664 / 35665, T6 48283 / 48284, TB12 50240 / 50241.
+STOPS = {
+    "35664": "Gare de Villeurbanne", "35665": "Gare de Villeurbanne",
+    "48283": "Gare de Villeurbanne", "48284": "Gare de Villeurbanne",
+    "50240": "Montchat Place Ronde", "50241": "Montchat Place Ronde",
+}
+LINES = {"T3", "T6", "TB12"}
 STOP_PREFIX = "ActIV:StopArea:SP:"
 STOP_SUFFIX = ":SYTRAL"
 
@@ -102,12 +106,13 @@ def passages(all_journeys, now):
             if not (stop.startswith(STOP_PREFIX) and stop.endswith(STOP_SUFFIX)):
                 continue
             stop_id = stop[len(STOP_PREFIX):-len(STOP_SUFFIX)]
-            if stop_id not in GARE_VILLEURBANNE:
+            if stop_id not in STOPS:
                 continue
             when, source = call_time(call, destination_id == stop_id, now)
             rows.append((when, {
                 "line": line,
                 "stop_id": stop_id,
+                "stop_name": STOPS[stop_id],
                 "direction": j.get("DirectionRef", {}).get("value", ""),
                 "destination_id": destination_id,
                 "time": when.astimezone(PARIS).strftime("%H:%M") if when else None,
@@ -143,13 +148,13 @@ def main(argv):
         return
     if not rows:
         if all_journeys:
-            print("No T3/T6 passages at Gare de Villeurbanne in the feed right now.")
+            print("No T3/T6/TB12 passages at the watched stops in the feed right now.")
         return
     for r in rows:
         when = r["time"] or "no time"
         flag = "  (scheduled)" if r["source"] == "scheduled" else ""
         flag += "  (cancelled)" if r["cancelled"] else ""
-        print(f"{when:>8}  {r['line']}  {r['direction']:<8} stop {r['stop_id']}{flag}")
+        print(f"{when:>8}  {r['line']:<4}  {r['direction']:<8} stop {r['stop_id']}{flag}")
 
 
 if __name__ == "__main__":

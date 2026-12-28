@@ -28,7 +28,7 @@ in order of the next passages after now, including after midnight; older ones ar
 ## TER trains Part-Dieu - Bourgoin-Jallieu
 
 Shows the first 3 trains from Part-Dieu to Bourgoin-Jallieu, and every train from Bourgoin
-arriving at Part-Dieu from 17:00 up to, but not including, 18:00. No login needed.
+arriving at Part-Dieu from 17:00 up to, but not including, 19:00. No login needed.
 
 Morning rule: if the date is today, the list starts at the later of 05:00 and now (so later in the
 day it shows the next 3 trains). For any other date it starts at 05:00. The cut uses the scheduled
@@ -63,5 +63,5 @@ File: `ios/lyon_widget.js`. It reads the JSON published by GitHub Pages, so it n
 3. On the home screen, long-press, tap **+**, choose **Scriptable**, choose the medium size, and select the script.
 
 The widget shows the next T3 and T6 passages at Gare de Villeurbanne (↑ outbound, ↓ inbound; `*` = scheduled, not live),
-the next trains to Bourgoin-Jallieu, and the trains arriving at Part-Dieu between 17:00 and 18:00.
+the next trains to Bourgoin-Jallieu, and the trains arriving at Part-Dieu between 17:00 and 19:00.
 If the data is more than 30 minutes old, it shows a warning.

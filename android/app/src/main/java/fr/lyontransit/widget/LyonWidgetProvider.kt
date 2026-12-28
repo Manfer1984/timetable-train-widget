@@ -5,10 +5,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -26,19 +29,63 @@ private const val HTTP_TIMEOUT_MS = 5_000
 private const val DEADLINE_S = 9L
 
 private const val WHITE = 0xFFFFFFFF.toInt()
-private const val GRAY = 0xFF9E9E9E.toInt()
+private const val GRAY = 0xFF9AA0A6.toInt()
 private const val RED = 0xFFFF5252.toInt()
 
-private val BJ_IDS = intArrayOf(R.id.bj_1, R.id.bj_2, R.id.bj_3)
-private val PD_IDS = intArrayOf(R.id.pd_1, R.id.pd_2, R.id.pd_3, R.id.pd_4)
-private val DATA_IDS =
-    intArrayOf(R.id.tram_t6, R.id.bj_header, R.id.pd_header, R.id.footer) + BJ_IDS + PD_IDS
+private class TramIds(val rows: IntArray, val stops: IntArray, val times: IntArray, val arrows: IntArray)
+
+private class TrainIds(val rows: IntArray, val times: IntArray, val seps: IntArray, val others: IntArray)
+
+private val T3_IDS = TramIds(
+    rows = intArrayOf(R.id.t3_row_1, R.id.t3_row_2, R.id.t3_row_3),
+    stops = intArrayOf(R.id.t3_stop_1, R.id.t3_stop_2, R.id.t3_stop_3),
+    times = intArrayOf(R.id.t3_time_1, R.id.t3_time_2, R.id.t3_time_3),
+    arrows = intArrayOf(R.id.t3_arrow_1, R.id.t3_arrow_2, R.id.t3_arrow_3),
+)
+private val T6_IDS = TramIds(
+    rows = intArrayOf(R.id.t6_row_1, R.id.t6_row_2, R.id.t6_row_3),
+    stops = intArrayOf(R.id.t6_stop_1, R.id.t6_stop_2, R.id.t6_stop_3),
+    times = intArrayOf(R.id.t6_time_1, R.id.t6_time_2, R.id.t6_time_3),
+    arrows = intArrayOf(R.id.t6_arrow_1, R.id.t6_arrow_2, R.id.t6_arrow_3),
+)
+private val TB12_IDS = TramIds(
+    rows = intArrayOf(R.id.tb_row_1, R.id.tb_row_2, R.id.tb_row_3),
+    stops = intArrayOf(R.id.tb_stop_1, R.id.tb_stop_2, R.id.tb_stop_3),
+    times = intArrayOf(R.id.tb_time_1, R.id.tb_time_2, R.id.tb_time_3),
+    arrows = intArrayOf(R.id.tb_arrow_1, R.id.tb_arrow_2, R.id.tb_arrow_3),
+)
+private val BJ_IDS = TrainIds(
+    rows = intArrayOf(R.id.bj_row_1, R.id.bj_row_2, R.id.bj_row_3),
+    times = intArrayOf(R.id.bj_time_1, R.id.bj_time_2, R.id.bj_time_3),
+    seps = intArrayOf(R.id.bj_sep_1, R.id.bj_sep_2, R.id.bj_sep_3),
+    others = intArrayOf(R.id.bj_other_1, R.id.bj_other_2, R.id.bj_other_3),
+)
+private val PD_IDS = TrainIds(
+    rows = intArrayOf(R.id.pd_row_1, R.id.pd_row_2, R.id.pd_row_3, R.id.pd_row_4),
+    times = intArrayOf(R.id.pd_time_1, R.id.pd_time_2, R.id.pd_time_3, R.id.pd_time_4),
+    seps = intArrayOf(R.id.pd_sep_1, R.id.pd_sep_2, R.id.pd_sep_3, R.id.pd_sep_4),
+    others = intArrayOf(R.id.pd_other_1, R.id.pd_other_2, R.id.pd_other_3, R.id.pd_other_4),
+)
+
+private class Passage(
+    val stop: String,
+    val time: String,
+    val arrow: String,
+    val cancelled: Boolean,
+)
+
+private class Train(
+    val departure: String,
+    val arrival: String,
+    val cancelled: Boolean,
+)
 
 private class Snapshot(
-    val t3: String,
-    val t6: String,
-    val toBourgoin: List<String>,
-    val toPartDieu: List<String>,
+    val t3: List<Passage>,
+    val t6: List<Passage>,
+    val tb12: List<Passage>,
+    val toBourgoin: List<Train>,
+    val toPartDieu: List<Train>,
     val ageMin: Long,
 )
 
@@ -70,13 +117,10 @@ class LyonWidgetProvider : AppWidgetProvider() {
 }
 
 // null = erreur (réseau, JSON invalide ou délai dépassé).
-@Volatile private var lastError: String = ""
-
 private fun loadWithDeadline(executor: ExecutorService): Snapshot? =
     try {
         executor.submit<Snapshot> { load() }.get(DEADLINE_S, TimeUnit.SECONDS)
     } catch (e: Exception) {
-        lastError = (e.cause ?: e).toString().take(180)
         null
     }
 
@@ -92,15 +136,7 @@ private fun fetch(url: String): String {
     }
 }
 
-private fun minutes(hhmm: String): Int {
-    val p = hhmm.split(":")
-    return p[0].toInt() * 60 + p[1].toInt()
-}
-
-private fun train(t: JSONObject): String {
-    val flag = if (t.optBoolean("cancelled")) " (supprimé)" else ""
-    return "${t.getString("departure")} → ${t.getString("arrival")}$flag"
-}
+private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
 private fun load(): Snapshot {
     val pj = JSONObject(fetch(BASE + "passages.json"))
@@ -108,82 +144,136 @@ private fun load(): Snapshot {
 
     val generated = OffsetDateTime.parse(pj.getString("generated_at"))
     val age = Duration.between(generated, OffsetDateTime.now()).toMinutes()
-    val n = ZonedDateTime.now(PARIS)
-    val now = n.hour * 60 + n.minute
+    val now = ZonedDateTime.now(PARIS)
 
-    // Passages T3/T6 : les 3 prochains de chaque ligne.
-    val passages = pj.getJSONArray("data")
-    val rows = (0 until passages.length()).map { passages.getJSONObject(it) }
-    fun tram(line: String): String {
-        val next = rows
-            .filter { it.getString("line") == line && !it.isNull("time") }
-            .filter { minutes(it.getString("time")) >= now - 1 }
-            .take(3)
-        if (next.isEmpty()) return "$line  aucun passage"
-        return "$line  " + next.joinToString("  ") { p ->
-            val arrow = if (p.getString("direction") == "outbound") "↑" else "↓"
-            val star = if (p.optString("source") == "scheduled") "*" else ""
-            p.getString("time") + arrow + star
-        }
+    // Les heures "HH:mm" sont datées à partir de la génération du fichier, pour que
+    // 00:05 vienne après 23:55 et qu'un fichier ancien ne redevienne pas "à venir".
+    val base = generated.atZoneSameInstant(PARIS)
+    fun passageTime(hhmm: String): ZonedDateTime {
+        val sameDay = base.with(LocalTime.parse(hhmm))
+        return if (sameDay.isBefore(base.minusHours(1))) sameDay.plusDays(1) else sameDay
     }
 
-    // Trains TER.
-    val data = tj.getJSONObject("data")
-    val toBj = data.getJSONArray("to_bourgoin")
-    val toBjList = (0 until minOf(3, toBj.length())).map { train(toBj.getJSONObject(it)) }
-    val toPd = data.getJSONArray("to_part_dieu")
-    val toPdList = (0 until toPd.length())
-        .map { toPd.getJSONObject(it) }
-        .filter { minutes(it.getString("arrival")) in (17 * 60) until (18 * 60) }
-        .take(4)
-        .map { train(it) }
+    // TCL : les 3 prochains de chaque ligne (les deux sens ensemble).
+    val upcoming = pj.getJSONArray("data").objects()
+        .filter { !it.isNull("time") }
+        .map { it to passageTime(it.getString("time")) }
+        .filter { (_, at) -> !at.isBefore(now.minusMinutes(1)) }
+        .sortedBy { (_, at) -> at.toInstant() }
 
-    return Snapshot(tram("T3"), tram("T6"), toBjList, toPdList, age)
+    fun next(line: String): List<Passage> = upcoming
+        .filter { (p, _) -> p.getString("line") == line }
+        .take(3)
+        .map { (p, _) ->
+            val arrow = if (p.getString("direction") == "outbound") "↑" else "↓"
+            val star = if (p.optString("source") == "scheduled") "*" else ""
+            Passage(
+                p.optString("stop_name"),
+                p.getString("time"),
+                arrow + star,
+                p.optBoolean("cancelled"),
+            )
+        }
+
+    // TER : les heures sont celles du jour "date" du fichier.
+    val data = tj.getJSONObject("data")
+    val day = LocalDate.parse(data.getString("date"))
+
+    fun trains(key: String, filterOn: String, max: Int): List<Train> = data.getJSONArray(key)
+        .objects()
+        .filter {
+            val time = LocalTime.parse(it.getString(filterOn))
+            // Avant 05:00 : train parti après minuit, donc le lendemain.
+            val date = if (time.hour < 5) day.plusDays(1) else day
+            !ZonedDateTime.of(date, time, PARIS).isBefore(now)
+        }
+        .take(max)
+        .map { Train(it.getString("departure"), it.getString("arrival"), it.optBoolean("cancelled")) }
+
+    return Snapshot(
+        next("T3"),
+        next("T6"),
+        next("TB12"),
+        trains("to_bourgoin", "departure", BJ_IDS.rows.size),
+        trains("to_part_dieu", "arrival", PD_IDS.rows.size),
+        age,
+    )
 }
 
-private fun RemoteViews.line(id: Int, text: String, color: Int) {
+private fun RemoteViews.text(id: Int, text: String, color: Int) {
     setTextViewText(id, text)
     setTextColor(id, color)
-    setViewVisibility(id, View.VISIBLE)
 }
 
-// Affiche un message seul : titre + une ligne, tout le reste masqué.
-private fun message(context: Context, title: String, detail: String, color: Int): RemoteViews {
+private fun RemoteViews.show(id: Int, visible: Boolean) {
+    setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+}
+
+// Sans passage, la première ligne reste affichée avec "Aucun passage".
+private fun RemoteViews.tram(ids: TramIds, passages: List<Passage>) {
+    ids.rows.forEachIndexed { i, row ->
+        val p = passages.getOrNull(i)
+        show(row, p != null || i == 0)
+        val stop = when {
+            p == null -> "Aucun passage"
+            p.cancelled -> "Supprimé"
+            else -> p.stop
+        }
+        text(ids.stops[i], stop, if (p?.cancelled == true) RED else GRAY)
+        text(ids.times[i], p?.time ?: "", if (p?.cancelled == true) GRAY else WHITE)
+        text(ids.arrows[i], p?.arrow ?: "", GRAY)
+    }
+}
+
+// L'heure en gros est l'arrivée vers Part-Dieu, le départ vers Bourgoin.
+private fun RemoteViews.trains(ids: TrainIds, trains: List<Train>, arrivalFirst: Boolean) {
+    ids.rows.forEachIndexed { i, row ->
+        val t = trains.getOrNull(i)
+        show(row, t != null || i == 0)
+        if (t == null) {
+            text(ids.times[i], "", WHITE)
+            text(ids.seps[i], "", GRAY)
+            text(ids.others[i], "Aucun train", GRAY)
+        } else {
+            val main = if (arrivalFirst) t.arrival else t.departure
+            val other = if (arrivalFirst) "départ ${t.departure}" else t.arrival
+            text(ids.times[i], main, if (t.cancelled) GRAY else WHITE)
+            text(ids.seps[i], if (arrivalFirst) "·" else "→", GRAY)
+            text(ids.others[i], if (t.cancelled) "$other · supprimé" else other, if (t.cancelled) RED else GRAY)
+        }
+    }
+}
+
+// Affiche un message seul, tout le reste masqué.
+private fun message(context: Context, title: String?, detail: String): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.widget_lyon)
-    views.line(R.id.title, title, color)
-    views.line(R.id.tram_t3, detail, GRAY)
-    for (id in DATA_IDS) views.setViewVisibility(id, View.GONE)
+    views.show(R.id.status_title, title != null)
+    views.setTextViewText(R.id.status_title, title ?: "")
+    views.show(R.id.status_detail, true)
+    views.setTextViewText(R.id.status_detail, detail)
+    for (id in intArrayOf(R.id.header, R.id.body, R.id.footer)) views.show(id, false)
     return views
 }
 
-private fun loadingViews(context: Context): RemoteViews =
-    message(context, "Villeurbanne · Part-Dieu", "Chargement...", WHITE)
-
-private fun RemoteViews.trains(ids: IntArray, trains: List<String>) {
-    ids.forEachIndexed { i, id ->
-        when {
-            i < trains.size -> line(id, trains[i], WHITE)
-            i == 0 -> line(id, "aucun train", GRAY)
-            else -> setViewVisibility(id, View.GONE)
-        }
-    }
-}
+private fun loadingViews(context: Context): RemoteViews = message(context, null, "Chargement…")
 
 private fun render(context: Context, s: Snapshot?): RemoteViews {
     if (s == null) {
-        return message(context, "Données indisponibles", lastError.ifEmpty { "Vérifiez la connexion." }, RED)
+        return message(context, "Données indisponibles", "Vérifiez la connexion.")
     }
     val views = RemoteViews(context.packageName, R.layout.widget_lyon)
-    views.line(R.id.title, "Villeurbanne · Part-Dieu", WHITE)
-    views.line(R.id.tram_t3, s.t3, WHITE)
-    views.line(R.id.tram_t6, s.t6, WHITE)
-    views.setViewVisibility(R.id.bj_header, View.VISIBLE)
-    views.trains(BJ_IDS, s.toBourgoin)
-    views.setViewVisibility(R.id.pd_header, View.VISIBLE)
-    views.trains(PD_IDS, s.toPartDieu)
+    views.show(R.id.status_title, false)
+    views.show(R.id.status_detail, false)
+    for (id in intArrayOf(R.id.header, R.id.body, R.id.footer)) views.show(id, true)
+
+    views.tram(T3_IDS, s.t3)
+    views.tram(T6_IDS, s.t6)
+    views.tram(TB12_IDS, s.tb12)
+    views.trains(BJ_IDS, s.toBourgoin, arrivalFirst = false)
+    views.trains(PD_IDS, s.toPartDieu, arrivalFirst = true)
 
     val stale = s.ageMin > STALE_MIN
-    val footer = (if (stale) "⚠ données anciennes · " else "") + "maj il y a ${s.ageMin} min"
-    views.line(R.id.footer, footer, if (stale) RED else GRAY)
+    val footer = (if (stale) "⚠ " else "") + "Mis à jour il y a ${s.ageMin} min"
+    views.text(R.id.footer, footer, if (stale) RED else GRAY)
     return views
 }
