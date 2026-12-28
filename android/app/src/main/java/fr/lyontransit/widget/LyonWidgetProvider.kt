@@ -32,9 +32,10 @@ private val PARIS: ZoneId = ZoneId.of("Europe/Paris")
 private const val HTTP_TIMEOUT_MS = 5_000
 private const val DEADLINE_S = 9L
 
-private const val WHITE = 0xFFFFFFFF.toInt()
-private const val GRAY = 0xFF9AA0A6.toInt()
-private const val RED = 0xFFFF5252.toInt()
+private const val DARK = 0xFF1D2330.toInt()
+private const val GRAY = 0xFF6B7280.toInt()
+private const val LIGHT_GRAY = 0xFF9CA3AF.toInt()
+private const val RED = 0xFFDC2626.toInt()
 
 private class TramIds(val rows: IntArray, val stops: IntArray, val times: IntArray, val arrows: IntArray)
 
@@ -240,7 +241,7 @@ private fun RemoteViews.tram(ids: TramIds, passages: List<Passage>) {
             else -> p.stop
         }
         text(ids.stops[i], stop, if (p?.cancelled == true) RED else GRAY)
-        text(ids.times[i], p?.time ?: "", if (p?.cancelled == true) GRAY else WHITE)
+        text(ids.times[i], p?.time ?: "", if (p?.cancelled == true) GRAY else DARK)
         text(ids.arrows[i], p?.arrow ?: "", GRAY)
     }
 }
@@ -251,13 +252,13 @@ private fun RemoteViews.trains(ids: TrainIds, trains: List<Train>, arrivalFirst:
         val t = trains.getOrNull(i)
         show(row, t != null || i == 0)
         if (t == null) {
-            text(ids.times[i], "", WHITE)
+            text(ids.times[i], "", DARK)
             text(ids.seps[i], "", GRAY)
             text(ids.others[i], "Aucun train", GRAY)
         } else {
             val main = if (arrivalFirst) t.arrival else t.departure
             val other = if (arrivalFirst) "départ ${t.departure}" else t.arrival
-            text(ids.times[i], main, if (t.cancelled) GRAY else WHITE)
+            text(ids.times[i], main, if (t.cancelled) GRAY else DARK)
             text(ids.seps[i], if (arrivalFirst) "·" else "→", GRAY)
             text(ids.others[i], if (t.cancelled) "$other · supprimé" else other, if (t.cancelled) RED else GRAY)
         }
@@ -294,6 +295,6 @@ private fun render(context: Context, s: Snapshot?): RemoteViews {
 
     val stale = s.ageMin > STALE_MIN
     val footer = (if (stale) "⚠ " else "") + "Mis à jour il y a ${s.ageMin} min"
-    views.text(R.id.footer, footer, if (stale) RED else GRAY)
+    views.text(R.id.footer, footer, if (stale) RED else LIGHT_GRAY)
     return views
 }
