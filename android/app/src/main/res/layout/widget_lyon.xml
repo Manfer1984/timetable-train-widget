@@ -663,7 +663,7 @@
             android:textStyle="bold"
             android:layout_marginTop="6dp"
             android:fontFeatureSettings="smcp"
-            android:text="Vers Part-Dieu (arrivée 17h–19h)" />
+            android:text="Vers Part-Dieu" />
         <LinearLayout
             android:id="@+id/pd_row_1"
             android:layout_width="match_parent"
