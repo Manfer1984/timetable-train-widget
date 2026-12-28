@@ -10,7 +10,7 @@
         android:icon="@android:drawable/ic_menu_today">
 
         <receiver
-            android:name=".LyonWidgetReceiver"
+            android:name=".LyonWidgetProvider"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
