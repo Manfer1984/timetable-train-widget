@@ -117,7 +117,7 @@ private fun load(): Snapshot {
 class LyonWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snap = withContext(Dispatchers.IO) { load() }
-        provideContent { Content(snap) }
+        provideContent { SimpleTest(snap) }
     }
 }
 
@@ -187,5 +187,15 @@ private fun Content(s: Snapshot) {
             text = (if (stale) "⚠ données anciennes · " else "") + "maj il y a ${s.ageMin} min",
             style = TextStyle(color = if (stale) red else gray, fontSize = 9.sp)
         )
+    }
+}
+
+// Widget de test : texte simple, sans mise en forme, pour isoler un problème d'affichage.
+@Composable
+private fun SimpleTest(s: Snapshot) {
+    Column(modifier = GlanceModifier.fillMaxSize().padding(10.dp)) {
+        Text(text = "Lyon Transit : test OK")
+        Text(text = "T3/T6 : ${s.tram.size} lignes")
+        Text(text = "Erreur : ${s.error}")
     }
 }
