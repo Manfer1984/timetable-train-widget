@@ -251,7 +251,7 @@ private fun message(context: Context, title: String?, detail: String): RemoteVie
     views.setTextViewText(R.id.status_title, title ?: "")
     views.show(R.id.status_detail, true)
     views.setTextViewText(R.id.status_detail, detail)
-    for (id in intArrayOf(R.id.header, R.id.body, R.id.footer)) views.show(id, false)
+    for (id in intArrayOf(R.id.body, R.id.footer)) views.show(id, false)
     return views
 }
 
@@ -264,7 +264,7 @@ private fun render(context: Context, s: Snapshot?): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.widget_lyon)
     views.show(R.id.status_title, false)
     views.show(R.id.status_detail, false)
-    for (id in intArrayOf(R.id.header, R.id.body, R.id.footer)) views.show(id, true)
+    for (id in intArrayOf(R.id.body, R.id.footer)) views.show(id, true)
 
     views.tram(T3_IDS, s.t3)
     views.tram(T6_IDS, s.t6)
