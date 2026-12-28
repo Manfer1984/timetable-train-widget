@@ -116,8 +116,8 @@ private fun load(): Snapshot {
 
 class LyonWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = withContext(Dispatchers.IO) { load() }
-        provideContent { SimpleTest(snap) }
+        // Test sans réseau : texte fixe seulement.
+        provideContent { SimpleTest(Snapshot(emptyList(), emptyList(), emptyList(), 0L, false)) }
     }
 }
 
@@ -194,7 +194,7 @@ private fun Content(s: Snapshot) {
 @Composable
 private fun SimpleTest(s: Snapshot) {
     Column(modifier = GlanceModifier.fillMaxSize().padding(10.dp)) {
-        Text(text = "Lyon Transit : test OK")
+        Text(text = "Lyon Transit : test sans réseau OK")
         Text(text = "T3/T6 : ${s.tram.size} lignes")
         Text(text = "Erreur : ${s.error}")
     }
