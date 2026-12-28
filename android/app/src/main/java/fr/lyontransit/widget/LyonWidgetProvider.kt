@@ -2,6 +2,9 @@ package fr.lyontransit.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import android.content.Context
 import android.view.View
 import android.widget.RemoteViews
@@ -22,6 +25,7 @@ import java.util.concurrent.TimeUnit
 // Données publiées par GitHub Pages (aucun identifiant dans l'application).
 private const val BASE = "https://manfer1984.github.io/timetable-train-widget/"
 private const val STALE_MIN = 30L
+private const val REFRESH_WORK = "lyon-transit-refresh"
 private val PARIS: ZoneId = ZoneId.of("Europe/Paris")
 
 // Un BroadcastReceiver ne doit pas rester actif plus d'environ 10 s.
@@ -90,6 +94,22 @@ private class Snapshot(
 )
 
 class LyonWidgetProvider : AppWidgetProvider() {
+    // Premier widget ajouté : planifie la mise à jour toutes les 15 minutes (minimum de WorkManager).
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            REFRESH_WORK,
+            ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<RefreshWorker>(15, TimeUnit.MINUTES).build(),
+        )
+    }
+
+    // Dernier widget retiré : arrête la mise à jour.
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WorkManager.getInstance(context).cancelUniqueWork(REFRESH_WORK)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
