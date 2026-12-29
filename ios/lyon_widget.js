@@ -1,6 +1,6 @@
-// Widget iPhone (Scriptable) : passages T3/T6 à Gare de Villeurbanne et trains TER Part-Dieu / Bourgoin-Jallieu.
+// Widget iPhone (Scriptable) : passages T3/T6 à Gare de Villeurbanne, bus TB12 à Montchat Place Ronde et trains TER Part-Dieu / Bourgoin-Jallieu.
 // Lit les JSON publiés par GitHub Pages (aucun identifiant ici).
-// Installation : copier ce fichier dans Scriptable, puis ajouter le widget Scriptable à l'écran d'accueil.
+// Installation : copier ce fichier dans Scriptable, puis ajouter un grand widget Scriptable à l'écran d'accueil.
 
 const BASE = "https://manfer1984.github.io/timetable-train-widget/";
 const STALE_MIN = 30; // au-delà, on affiche un avertissement
@@ -11,14 +11,53 @@ async function loadJSON(url) {
   return await req.loadJSON();
 }
 
-function nowMin() {
-  const d = new Date();
-  return d.getHours() * 60 + d.getMinutes();
+const PARIS_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Paris", hourCycle: "h23",
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+});
+
+// Date et heure de Paris d'un instant, quel que soit le fuseau du téléphone.
+function parisParts(date) {
+  const p = {};
+  for (const part of PARIS_FORMAT.formatToParts(date)) p[part.type] = Number(part.value);
+  p.hour %= 24;
+  return p;
 }
 
-function toMin(hhmm) {
+// Instant correspondant à une date et une heure de Paris.
+function parisDate(year, month, day, hour, minute) {
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  const offset = ms => {
+    const p = parisParts(new Date(ms));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms;
+  };
+  const first = wall - offset(wall);
+  return new Date(wall - offset(first));
+}
+
+const HOUR_MS = 3600000;
+
+// "HH:MM" aujourd'hui (Paris) ; demain si c'est passé de plus de 12 heures.
+function passageDate(hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
+  const today = parisParts(new Date());
+  let d = parisDate(today.year, today.month, today.day, h, m);
+  if (Date.now() - d > 12 * HOUR_MS) d = parisDate(today.year, today.month, today.day + 1, h, m);
+  // Juste après minuit, un passage de 23:55 est celui d'hier.
+  else if (d - Date.now() > 12 * HOUR_MS) d = parisDate(today.year, today.month, today.day - 1, h, m);
+  return d;
+}
+
+// Heure d'un train : datée du jour du fichier si présent (avant 05:00 = le lendemain).
+function trainDate(day, hhmm) {
+  if (!day) return passageDate(hhmm);
+  const [y, mo, d] = day.split("-").map(Number);
+  const [h, m] = hhmm.split(":").map(Number);
+  return parisDate(y, mo, h < 5 ? d + 1 : d, h, m);
+}
+
+function isUpcoming(date) {
+  return date.getTime() >= Date.now() - 60000;
 }
 
 function ageMin(iso) {
@@ -34,15 +73,40 @@ function addLine(stack, text, size, weight, color) {
   return t;
 }
 
-// Passages T3/T6 : liste déjà triée par le serveur ; on garde les heures à venir.
+// Passages : on garde les heures à venir, dans l'ordre chronologique.
 function upcomingPassages(list) {
-  const now = nowMin();
-  return (list || []).filter(p => p.time && toMin(p.time) >= now - 1);
+  return (Array.isArray(list) ? list : [])
+    .filter(p => p.time)
+    .map(p => ({ p, at: passageDate(p.time) }))
+    .filter(x => isUpcoming(x.at))
+    .sort((a, b) => a.at - b.at)
+    .map(x => x.p);
 }
 
-function trainLine(t) {
-  const flag = t.cancelled ? " (supprimé)" : (t.delay_min ? ` +${t.delay_min}` : "");
-  return `${t.departure} → ${t.arrival}${flag}`;
+// Une ligne "T3  14:02↑  14:10↓" ; un passage annulé affiche "Annulé" en rouge.
+function passageLine(w, line, list) {
+  const next = list.slice(0, 3);
+  if (next.length === 0) {
+    addLine(w, `${line}  aucun passage`, 13, false, Color.gray());
+    return;
+  }
+  const row = w.addStack();
+  row.spacing = 8;
+  addLine(row, line, 13, false);
+  for (const p of next) {
+    const arrow = p.direction === "outbound" ? "↑" : "↓";
+    if (p.cancelled) addLine(row, `Annulé${arrow}`, 13, false, Color.red());
+    else addLine(row, `${p.time}${arrow}${p.source === "scheduled" ? "*" : ""}`, 13, false);
+  }
+}
+
+function trainLine(w, t) {
+  if (t.cancelled) {
+    addLine(w, "Annulé", 12, false, Color.red());
+    return;
+  }
+  const delay = t.delay_min ? ` +${t.delay_min}` : "";
+  addLine(w, `${t.departure} → ${t.arrival}${delay}`, 12, false);
 }
 
 async function buildWidget() {
@@ -70,35 +134,36 @@ async function buildWidget() {
   w.addSpacer(4);
 
   // Tram T3 / T6 à Gare de Villeurbanne
-  const tram = upcomingPassages(passages.data);
-  const lines = ["T3", "T6"];
-  for (const line of lines) {
-    const next = tram.filter(p => p.line === line).slice(0, 3);
-    if (next.length === 0) {
-      addLine(w, `${line}  aucun passage`, 13, false, Color.gray());
-      continue;
-    }
-    const txt = next
-      .map(p => `${p.time}${p.direction === "outbound" ? "↑" : "↓"}${p.source === "scheduled" ? "*" : ""}`)
-      .join("  ");
-    addLine(w, `${line}  ${txt}`, 13, false);
-  }
+  const upcoming = upcomingPassages(passages.data);
+  addLine(w, "Tram · Gare de Villeurbanne", 11, true, Color.orange());
+  for (const line of ["T3", "T6"]) passageLine(w, line, upcoming.filter(p => p.line === line));
+
+  w.addSpacer(4);
+
+  // Bus TB12 ; les anciens fichiers n'ont pas toujours "stop_name".
+  addLine(w, "Bus · Montchat Place Ronde", 11, true, Color.orange());
+  passageLine(w, "TB12", upcoming.filter(p =>
+    p.line === "TB12" && (!p.stop_name || p.stop_name === "Montchat Place Ronde")));
 
   w.addSpacer(6);
 
-  // TER
+  // TER ("data" est une liste vide si la collecte a échoué)
   const data = trains.data || {};
   const toBJ = (data.to_bourgoin || []).slice(0, 3);
-  const toPD = data.to_part_dieu || [];
-  addLine(w, "Vers Bourgoin (matin)", 11, true, Color.orange());
+  addLine(w, "Train", 13, true, Color.cyan());
+  addLine(w, "Vers Bourgoin", 11, true, Color.orange());
   if (toBJ.length === 0) addLine(w, "aucun train", 12, false, Color.gray());
-  for (const t of toBJ) addLine(w, trainLine(t), 12, false);
+  for (const t of toBJ) trainLine(w, t);
 
   w.addSpacer(4);
-  addLine(w, "Vers Part-Dieu (arrivée 17h-18h)", 11, true, Color.orange());
-  const pd = toPD.filter(t => toMin(t.arrival) >= 17 * 60 && toMin(t.arrival) < 18 * 60);
+  addLine(w, "Vers Part-Dieu", 11, true, Color.orange());
+  // Arrivées de 17:00 à 19:00 (Paris), heures passées masquées.
+  const pd = (data.to_part_dieu || [])
+    .filter(t => t.arrival >= "17:00" && t.arrival < "19:00")
+    .filter(t => isUpcoming(trainDate(data.date, t.arrival)))
+    .slice(0, 4);
   if (pd.length === 0) addLine(w, "aucun train", 12, false, Color.gray());
-  for (const t of pd.slice(0, 4)) addLine(w, trainLine(t), 12, false);
+  for (const t of pd) trainLine(w, t);
 
   w.addSpacer();
   const footer = addLine(w,
@@ -111,6 +176,6 @@ const widget = await buildWidget();
 if (config.runsInWidget) {
   Script.setWidget(widget);
 } else {
-  await widget.presentMedium();
+  await widget.presentLarge();
 }
 Script.complete();

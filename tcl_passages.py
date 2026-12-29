@@ -82,6 +82,13 @@ def call_time(call, arriving_only, now):
     return None, None
 
 
+def is_cancelled(item):
+    """True if a journey or call is flagged as cancelled."""
+    return bool(item.get("Cancellation")) or any(
+        str(item.get(key, "")).lower() == "cancelled" for key in ("DepartureStatus", "ArrivalStatus")
+    )
+
+
 def journeys(data):
     """Every vehicle journey of every delivery and frame.
 
@@ -117,7 +124,7 @@ def passages(all_journeys, now):
                 "destination_id": destination_id,
                 "time": when.astimezone(PARIS).strftime("%H:%M") if when else None,
                 "source": source,
-                "cancelled": bool(j.get("Cancellation") or call.get("Cancellation")),
+                "cancelled": is_cancelled(j) or is_cancelled(call),
             }))
     # Rule: next passages after now, in order of the full UTC datetime (not the "HH:MM"
     # text), so 00:05 comes after 23:55. Passages more than 1 minute old are dropped;

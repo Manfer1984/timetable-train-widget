@@ -26,6 +26,10 @@ import java.util.concurrent.TimeUnit
 private const val BASE = "https://manfer1984.github.io/timetable-train-widget/"
 private const val STALE_MIN = 30L
 private const val REFRESH_WORK = "lyon-transit-refresh"
+// Derniers JSON affichés avec succès, pour les réutiliser si le réseau échoue.
+private const val PREFS = "lyon_widget"
+private const val KEY_PASSAGES = "passages_json"
+private const val KEY_TRAINS = "trains_json"
 private val PARIS: ZoneId = ZoneId.of("Europe/Paris")
 
 // Un BroadcastReceiver ne doit pas rester actif plus d'environ 10 s.
@@ -85,6 +89,8 @@ private class Train(
     val cancelled: Boolean,
 )
 
+private class Payload(val passages: String, val trains: String)
+
 private class Snapshot(
     val t3: List<Passage>,
     val t6: List<Passage>,
@@ -116,16 +122,28 @@ class LyonWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        // Premier affichage immédiat, avant le réseau.
+        // Aussi ici : les widgets posés avec une ancienne version n'ont pas reçu onEnabled.
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            REFRESH_WORK,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<RefreshWorker>(15, TimeUnit.MINUTES).build(),
+        )
+
+        // Affichage immédiat, avant le réseau : les dernières données si elles existent,
+        // "Chargement…" seulement au tout premier affichage.
+        val cached = loadStored(context)
+        val first = if (cached == null) loadingViews(context) else render(context, cached, failed = false)
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(id, loadingViews(context))
+            appWidgetManager.updateAppWidget(id, first)
         }
 
         val pendingResult = goAsync()
         Thread {
             val executor = Executors.newSingleThreadExecutor()
             try {
-                val views = render(context, loadWithDeadline(executor))
+                val fresh = loadWithDeadline(executor)
+                if (fresh != null) store(context, fresh.first)
+                val views = render(context, fresh?.second ?: loadStored(context), failed = fresh == null)
                 for (id in appWidgetIds) {
                     appWidgetManager.updateAppWidget(id, views)
                 }
@@ -138,12 +156,31 @@ class LyonWidgetProvider : AppWidgetProvider() {
 }
 
 // null = erreur (réseau, JSON invalide ou délai dépassé).
-private fun loadWithDeadline(executor: ExecutorService): Snapshot? =
+private fun loadWithDeadline(executor: ExecutorService): Pair<Payload, Snapshot>? =
     try {
-        executor.submit<Snapshot> { load() }.get(DEADLINE_S, TimeUnit.SECONDS)
+        executor.submit<Pair<Payload, Snapshot>> { load() }.get(DEADLINE_S, TimeUnit.SECONDS)
     } catch (e: Exception) {
         null
     }
+
+private fun store(context: Context, payload: Payload) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        .putString(KEY_PASSAGES, payload.passages)
+        .putString(KEY_TRAINS, payload.trains)
+        .apply()
+}
+
+// null = rien d'enregistré (ou illisible).
+private fun loadStored(context: Context): Snapshot? {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val passages = prefs.getString(KEY_PASSAGES, null) ?: return null
+    val trains = prefs.getString(KEY_TRAINS, null) ?: return null
+    return try {
+        parse(Payload(passages, trains))
+    } catch (e: Exception) {
+        null
+    }
+}
 
 private fun fetch(url: String): String {
     val c = URL("$url?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
@@ -159,9 +196,14 @@ private fun fetch(url: String): String {
 
 private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
-private fun load(): Snapshot {
-    val pj = JSONObject(fetch(BASE + "passages.json"))
-    val tj = JSONObject(fetch(BASE + "trains.json"))
+private fun load(): Pair<Payload, Snapshot> {
+    val payload = Payload(fetch(BASE + "passages.json"), fetch(BASE + "trains.json"))
+    return payload to parse(payload)
+}
+
+private fun parse(payload: Payload): Snapshot {
+    val pj = JSONObject(payload.passages)
+    val tj = JSONObject(payload.trains)
 
     val generated = OffsetDateTime.parse(pj.getString("generated_at"))
     val age = Duration.between(generated, OffsetDateTime.now()).toMinutes()
@@ -197,10 +239,11 @@ private fun load(): Snapshot {
         }
 
     // TER : les heures sont celles du jour "date" du fichier.
-    val data = tj.getJSONObject("data")
-    val day = LocalDate.parse(data.getString("date"))
+    // "data" est une liste vide si la collecte des trains a échoué.
+    val data = tj.optJSONObject("data")
+    val day = data?.let { LocalDate.parse(it.getString("date")) } ?: now.toLocalDate()
 
-    fun trains(key: String, filterOn: String, max: Int): List<Train> = data.getJSONArray(key)
+    fun trains(key: String, filterOn: String, max: Int): List<Train> = (data?.getJSONArray(key) ?: JSONArray())
         .objects()
         .filter {
             val time = LocalTime.parse(it.getString(filterOn))
@@ -278,7 +321,7 @@ private fun message(context: Context, title: String?, detail: String): RemoteVie
 
 private fun loadingViews(context: Context): RemoteViews = message(context, null, "Chargement…")
 
-private fun render(context: Context, s: Snapshot?): RemoteViews {
+private fun render(context: Context, s: Snapshot?, failed: Boolean): RemoteViews {
     if (s == null) {
         return message(context, "Données indisponibles", "Vérifiez la connexion.")
     }
@@ -293,7 +336,7 @@ private fun render(context: Context, s: Snapshot?): RemoteViews {
     views.trains(BJ_IDS, s.toBourgoin, arrivalFirst = false)
     views.trains(PD_IDS, s.toPartDieu, arrivalFirst = true)
 
-    val stale = s.ageMin > STALE_MIN
+    val stale = failed || s.ageMin > STALE_MIN
     val footer = (if (stale) "⚠ " else "") + "Mis à jour il y a ${s.ageMin} min"
     views.text(R.id.footer, footer, if (stale) RED else LIGHT_GRAY)
     return views

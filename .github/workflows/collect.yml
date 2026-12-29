@@ -37,18 +37,58 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p site
-          python3 -I tcl_passages.py --json > site/tcl_raw.json
-          python3 -I ter_trains.py --json > site/ter_raw.json
-          python3 -I - <<'PY'
-          import json, datetime
+          # Each script runs on its own: one failure must not block the other file.
+          tcl_ok=1
+          ter_ok=1
+          python3 -I tcl_passages.py --json > site/tcl_raw.json || tcl_ok=0
+          python3 -I ter_trains.py --json > site/ter_raw.json || ter_ok=0
+          TCL_OK="$tcl_ok" TER_OK="$ter_ok" python3 -I - <<'PY'
+          import datetime, json, os, sys, time, urllib.request
           now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-          for src, dst in (("site/tcl_raw.json", "site/passages.json"), ("site/ter_raw.json", "site/trains.json")):
-              with open(src, encoding="utf-8") as f:
-                  data = json.load(f)
-              with open(dst, "w", encoding="utf-8") as f:
-                  json.dump({"generated_at": now, "data": data}, f, ensure_ascii=False, indent=2)
+          owner, repo = os.environ["GITHUB_REPOSITORY"].split("/", 1)
+          published = f"https://{owner.lower()}.github.io/{repo}/"
+
+          def previous(name):
+              """Last published file (the runner starts empty), or None."""
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(f"{published}{name}?t={time.time_ns()}", timeout=20) as r:
+                          old = json.load(r)
+                      if "generated_at" in old and "data" in old:
+                          return old
+                      raise ValueError("not a wrapper file")
+                  except (OSError, ValueError, TypeError) as e:
+                      print(f"Previous {name} not read (attempt {attempt + 1}): {e}", file=sys.stderr)
+                      if getattr(e, "code", None) == 404:
+                          break
+                      time.sleep(5)
+              return None
+
+          def write(path, content):
+              with open(path, "w", encoding="utf-8") as f:
+                  json.dump(content, f, ensure_ascii=False, indent=2)
+
+          for flag, script, src, name in (("TCL_OK", "tcl_passages.py", "site/tcl_raw.json", "passages.json"),
+                                          ("TER_OK", "ter_trains.py", "site/ter_raw.json", "trains.json")):
+              dst = "site/" + name
+              if os.environ[flag] == "1":
+                  try:
+                      with open(src, encoding="utf-8") as f:
+                          write(dst, {"generated_at": now, "data": json.load(f)})
+                      continue
+                  except ValueError as e:
+                      print(f"ERROR: {script} printed invalid JSON: {e}", file=sys.stderr)
+              print(f"ERROR: {script} failed, {name} is not updated.", file=sys.stderr)
+              if os.path.exists(dst):
+                  print(f"Keeping the existing {name}.", file=sys.stderr)
+              elif (old := previous(name)) is not None:
+                  print(f"Keeping the last published {name} from {old['generated_at']}.", file=sys.stderr)
+                  write(dst, old)
+              else:
+                  print(f"No previous {name}: publishing an empty one.", file=sys.stderr)
+                  write(dst, {"generated_at": now, "data": []})
           PY
-          rm site/tcl_raw.json site/ter_raw.json
+          rm -f site/tcl_raw.json site/ter_raw.json
           echo "Published files:"; ls -la site
 
       - uses: actions/upload-pages-artifact@v3
