@@ -41,27 +41,44 @@ private const val GRAY = 0xFF6B7280.toInt()
 private const val LIGHT_GRAY = 0xFF9CA3AF.toInt()
 private const val RED = 0xFFDC2626.toInt()
 
-private class TramIds(val rows: IntArray, val stops: IntArray, val times: IntArray, val arrows: IntArray)
+// Un groupe de passages vers une même destination : un titre et ses lignes.
+private class GroupIds(val header: Int, val rows: IntArray, val badges: IntArray, val times: IntArray)
 
 private class TrainIds(val rows: IntArray, val times: IntArray, val seps: IntArray, val others: IntArray)
 
-private val T3_IDS = TramIds(
-    rows = intArrayOf(R.id.t3_row_1, R.id.t3_row_2, R.id.t3_row_3),
-    stops = intArrayOf(R.id.t3_stop_1, R.id.t3_stop_2, R.id.t3_stop_3),
-    times = intArrayOf(R.id.t3_time_1, R.id.t3_time_2, R.id.t3_time_3),
-    arrows = intArrayOf(R.id.t3_arrow_1, R.id.t3_arrow_2, R.id.t3_arrow_3),
+private val TRAM_GROUPS = listOf(
+    GroupIds(
+        header = R.id.group_header_1,
+        rows = intArrayOf(R.id.group_row_1_1, R.id.group_row_1_2),
+        badges = intArrayOf(R.id.group_badge_1_1, R.id.group_badge_1_2),
+        times = intArrayOf(R.id.group_time_1_1, R.id.group_time_1_2),
+    ),
+    GroupIds(
+        header = R.id.group_header_2,
+        rows = intArrayOf(R.id.group_row_2_1, R.id.group_row_2_2),
+        badges = intArrayOf(R.id.group_badge_2_1, R.id.group_badge_2_2),
+        times = intArrayOf(R.id.group_time_2_1, R.id.group_time_2_2),
+    ),
+    GroupIds(
+        header = R.id.group_header_3,
+        rows = intArrayOf(R.id.group_row_3_1, R.id.group_row_3_2),
+        badges = intArrayOf(R.id.group_badge_3_1, R.id.group_badge_3_2),
+        times = intArrayOf(R.id.group_time_3_1, R.id.group_time_3_2),
+    ),
 )
-private val T6_IDS = TramIds(
-    rows = intArrayOf(R.id.t6_row_1, R.id.t6_row_2, R.id.t6_row_3),
-    stops = intArrayOf(R.id.t6_stop_1, R.id.t6_stop_2, R.id.t6_stop_3),
-    times = intArrayOf(R.id.t6_time_1, R.id.t6_time_2, R.id.t6_time_3),
-    arrows = intArrayOf(R.id.t6_arrow_1, R.id.t6_arrow_2, R.id.t6_arrow_3),
-)
-private val TB12_IDS = TramIds(
-    rows = intArrayOf(R.id.tb_row_1, R.id.tb_row_2, R.id.tb_row_3),
-    stops = intArrayOf(R.id.tb_stop_1, R.id.tb_stop_2, R.id.tb_stop_3),
-    times = intArrayOf(R.id.tb_time_1, R.id.tb_time_2, R.id.tb_time_3),
-    arrows = intArrayOf(R.id.tb_arrow_1, R.id.tb_arrow_2, R.id.tb_arrow_3),
+private val BUS_GROUPS = listOf(
+    GroupIds(
+        header = R.id.bus_header_1,
+        rows = intArrayOf(R.id.bus_row_1_1, R.id.bus_row_1_2),
+        badges = intArrayOf(R.id.bus_badge_1_1, R.id.bus_badge_1_2),
+        times = intArrayOf(R.id.bus_time_1_1, R.id.bus_time_1_2),
+    ),
+    GroupIds(
+        header = R.id.bus_header_2,
+        rows = intArrayOf(R.id.bus_row_2_1, R.id.bus_row_2_2),
+        badges = intArrayOf(R.id.bus_badge_2_1, R.id.bus_badge_2_2),
+        times = intArrayOf(R.id.bus_time_2_1, R.id.bus_time_2_2),
+    ),
 )
 private val BJ_IDS = TrainIds(
     rows = intArrayOf(R.id.bj_row_1, R.id.bj_row_2, R.id.bj_row_3),
@@ -77,9 +94,10 @@ private val PD_IDS = TrainIds(
 )
 
 private class Passage(
-    val stop: String,
+    val line: String,
+    val destination: String,
     val time: String,
-    val arrow: String,
+    val scheduled: Boolean,
     val cancelled: Boolean,
 )
 
@@ -92,9 +110,8 @@ private class Train(
 private class Payload(val passages: String, val trains: String)
 
 private class Snapshot(
-    val t3: List<Passage>,
-    val t6: List<Passage>,
-    val tb12: List<Passage>,
+    val tram: List<List<Passage>>,
+    val bus: List<List<Passage>>,
     val toBourgoin: List<Train>,
     val toPartDieu: List<Train>,
     val ageMin: Long,
@@ -217,26 +234,36 @@ private fun parse(payload: Payload): Snapshot {
         return if (sameDay.isBefore(base.minusHours(1))) sameDay.plusDays(1) else sameDay
     }
 
-    // TCL : les 3 prochains de chaque ligne (les deux sens ensemble).
+    // TCL : passages groupés par destination (sinon par ligne), groupes dans l'ordre de
+    // leur prochain passage, 2 groupes au plus par ligne.
     val upcoming = pj.getJSONArray("data").objects()
         .filter { !it.isNull("time") }
         .map { it to passageTime(it.getString("time")) }
         .filter { (_, at) -> !at.isBefore(now.minusMinutes(1)) }
         .sortedBy { (_, at) -> at.toInstant() }
-
-    fun next(line: String): List<Passage> = upcoming
-        .filter { (p, _) -> p.getString("line") == line }
-        .take(3)
         .map { (p, _) ->
-            val arrow = if (p.getString("direction") == "outbound") "↑" else "↓"
-            val star = if (p.optString("source") == "scheduled") "*" else ""
             Passage(
-                p.optString("stop_name"),
+                p.getString("line"),
+                p.optString("destination_name"),
                 p.getString("time"),
-                arrow + star,
+                p.optString("source") == "scheduled",
                 p.optBoolean("cancelled"),
             )
         }
+
+    fun groups(vararg lines: String): List<List<Passage>> {
+        val perLine = mutableMapOf<String, Int>()
+        return upcoming
+            .filter { it.line in lines }
+            .groupBy { it.line to it.destination }
+            .values
+            .filter {
+                val line = it.first().line
+                val count = (perLine[line] ?: 0) + 1
+                perLine[line] = count
+                count <= 2
+            }
+    }
 
     // TER : les heures sont celles du jour "date" du fichier.
     // "data" est une liste vide si la collecte des trains a échoué.
@@ -255,9 +282,8 @@ private fun parse(payload: Payload): Snapshot {
         .map { Train(it.getString("departure"), it.getString("arrival"), it.optBoolean("cancelled")) }
 
     return Snapshot(
-        next("T3"),
-        next("T6"),
-        next("TB12"),
+        groups("T3", "T6"),
+        groups("TB12"),
         trains("to_bourgoin", "departure", BJ_IDS.rows.size),
         trains("to_part_dieu", "arrival", PD_IDS.rows.size),
         age,
@@ -273,19 +299,36 @@ private fun RemoteViews.show(id: Int, visible: Boolean) {
     setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
 }
 
+private fun badge(line: String): Int = when (line) {
+    "T3" -> R.drawable.bg_badge_t3
+    "T6" -> R.drawable.bg_badge_t6
+    else -> R.drawable.bg_badge_tb12
+}
+
 // Sans passage, la première ligne reste affichée avec "Aucun passage".
-private fun RemoteViews.tram(ids: TramIds, passages: List<Passage>) {
-    ids.rows.forEachIndexed { i, row ->
-        val p = passages.getOrNull(i)
-        show(row, p != null || i == 0)
-        val stop = when {
-            p == null -> "Aucun passage"
-            p.cancelled -> "Supprimé"
-            else -> p.stop
+private fun RemoteViews.passages(slots: List<GroupIds>, groups: List<List<Passage>>) {
+    slots.forEachIndexed { g, ids ->
+        val group = groups.getOrNull(g)
+        show(ids.header, group != null)
+        if (group != null) {
+            val first = group.first()
+            val title = if (first.destination.isEmpty()) first.line else "Vers ${first.destination}"
+            setTextViewText(ids.header, title)
         }
-        text(ids.stops[i], stop, if (p?.cancelled == true) RED else GRAY)
-        text(ids.times[i], p?.time ?: "", if (p?.cancelled == true) GRAY else DARK)
-        text(ids.arrows[i], p?.arrow ?: "", GRAY)
+        ids.rows.forEachIndexed { i, row ->
+            val p = group?.getOrNull(i)
+            val empty = groups.isEmpty() && g == 0 && i == 0
+            show(row, p != null || empty)
+            show(ids.badges[i], p != null)
+            if (p == null) {
+                text(ids.times[i], if (empty) "Aucun passage" else "", GRAY)
+            } else {
+                setTextViewText(ids.badges[i], p.line)
+                setInt(ids.badges[i], "setBackgroundResource", badge(p.line))
+                val time = p.time + if (p.scheduled) "*" else ""
+                text(ids.times[i], if (p.cancelled) "$time · Annulé" else time, if (p.cancelled) RED else DARK)
+            }
+        }
     }
 }
 
@@ -330,9 +373,8 @@ private fun render(context: Context, s: Snapshot?, failed: Boolean): RemoteViews
     views.show(R.id.status_detail, false)
     for (id in intArrayOf(R.id.body, R.id.footer)) views.show(id, true)
 
-    views.tram(T3_IDS, s.t3)
-    views.tram(T6_IDS, s.t6)
-    views.tram(TB12_IDS, s.tb12)
+    views.passages(TRAM_GROUPS, s.tram)
+    views.passages(BUS_GROUPS, s.bus)
     views.trains(BJ_IDS, s.toBourgoin, arrivalFirst = false)
     views.trains(PD_IDS, s.toPartDieu, arrivalFirst = true)
 

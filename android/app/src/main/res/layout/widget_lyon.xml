@@ -45,8 +45,19 @@
             android:textAllCaps="true"
             android:letterSpacing="0.06"
             android:text="TRAM · GARE DE VILLEURBANNE" />
+        <TextView
+            android:id="@+id/group_header_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#6B7280"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="2dp"
+            android:text="Vers …" />
         <LinearLayout
-            android:id="@+id/t3_row_1"
+            android:id="@+id/group_row_1_1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -55,6 +66,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/group_badge_1_1"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -65,40 +77,20 @@
                 android:background="@drawable/bg_badge_t3"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="T3" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/t3_stop_1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/t3_time_1"
+                android:id="@+id/group_time_1_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/t3_arrow_1"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/t3_row_2"
+            android:id="@+id/group_row_1_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -107,6 +99,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/group_badge_1_2"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -117,40 +110,31 @@
                 android:background="@drawable/bg_badge_t3"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="T3" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/t3_stop_2"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/t3_time_2"
+                android:id="@+id/group_time_1_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/t3_arrow_2"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
+        <TextView
+            android:id="@+id/group_header_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#6B7280"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="2dp"
+            android:text="Vers …" />
         <LinearLayout
-            android:id="@+id/t3_row_3"
+            android:id="@+id/group_row_2_1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -159,6 +143,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/group_badge_2_1"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -169,40 +154,20 @@
                 android:background="@drawable/bg_badge_t3"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="T3" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/t3_stop_3"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/t3_time_3"
+                android:id="@+id/group_time_2_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/t3_arrow_3"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/t6_row_1"
+            android:id="@+id/group_row_2_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -211,6 +176,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/group_badge_2_2"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -218,43 +184,34 @@
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_badge_t6"
+                android:background="@drawable/bg_badge_t3"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="T6" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/t6_stop_1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/t6_time_1"
+                android:id="@+id/group_time_2_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/t6_arrow_1"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
+        <TextView
+            android:id="@+id/group_header_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#6B7280"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="2dp"
+            android:text="Vers …" />
         <LinearLayout
-            android:id="@+id/t6_row_2"
+            android:id="@+id/group_row_3_1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -263,6 +220,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/group_badge_3_1"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -270,43 +228,23 @@
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_badge_t6"
+                android:background="@drawable/bg_badge_t3"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="T6" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/t6_stop_2"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/t6_time_2"
+                android:id="@+id/group_time_3_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/t6_arrow_2"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/t6_row_3"
+            android:id="@+id/group_row_3_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -315,6 +253,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/group_badge_3_2"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -322,40 +261,20 @@
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_badge_t6"
+                android:background="@drawable/bg_badge_t3"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="T6" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/t6_stop_3"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/t6_time_3"
+                android:id="@+id/group_time_3_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/t6_arrow_3"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <TextView
             android:layout_width="match_parent"
@@ -369,8 +288,19 @@
             android:textAllCaps="true"
             android:letterSpacing="0.06"
             android:text="BUS · MONTCHAT PLACE RONDE" />
+        <TextView
+            android:id="@+id/bus_header_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#6B7280"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="2dp"
+            android:text="Vers …" />
         <LinearLayout
-            android:id="@+id/tb_row_1"
+            android:id="@+id/bus_row_1_1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -379,6 +309,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/bus_badge_1_1"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -389,40 +320,20 @@
                 android:background="@drawable/bg_badge_tb12"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="TB12" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/tb_stop_1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/tb_time_1"
+                android:id="@+id/bus_time_1_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/tb_arrow_1"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/tb_row_2"
+            android:id="@+id/bus_row_1_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -431,6 +342,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/bus_badge_1_2"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -441,40 +353,64 @@
                 android:background="@drawable/bg_badge_tb12"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="TB12" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/tb_stop_2"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/tb_time_2"
+                android:id="@+id/bus_time_1_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/bus_header_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#6B7280"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="2dp"
+            android:text="Vers …" />
+        <LinearLayout
+            android:id="@+id/bus_row_2_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:background="@drawable/bg_row">
             <TextView
-                android:id="@+id/tb_arrow_2"
-                android:layout_width="18dp"
+                android:id="@+id/bus_badge_2_1"
+                android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_tb12"
+                android:gravity="center"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp" />
+            <TextView
+                android:id="@+id/bus_time_2_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#1D2330"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/tb_row_3"
+            android:id="@+id/bus_row_2_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -483,6 +419,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/bg_row">
             <TextView
+                android:id="@+id/bus_badge_2_2"
                 android:layout_width="38dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
@@ -493,37 +430,17 @@
                 android:background="@drawable/bg_badge_tb12"
                 android:gravity="center"
                 android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="TB12" />
+                android:paddingBottom="2dp" />
             <TextView
-                android:id="@+id/tb_stop_3"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end" />
-            <TextView
-                android:id="@+id/tb_time_3"
+                android:id="@+id/bus_time_2_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="#1D2330"
                 android:textSize="15sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/tb_arrow_3"
-                android:layout_width="18dp"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#6B7280"
-                android:textSize="12sp"
-                android:gravity="end" />
+                android:textStyle="bold"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
         <TextView
             android:layout_width="match_parent"

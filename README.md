@@ -62,6 +62,6 @@ File: `ios/lyon_widget.js`. It reads the JSON published by GitHub Pages, so it n
 2. In Scriptable, create a new script, paste the content of `ios/lyon_widget.js`, and name it `Lyon transit`.
 3. On the home screen, long-press, tap **+**, choose **Scriptable**, choose the large size, and select the script.
 
-The widget shows the next T3 and T6 passages at Gare de Villeurbanne (↑ outbound, ↓ inbound; `*` = scheduled, not live),
+The widget shows the next T3 and T6 passages at Gare de Villeurbanne (grouped by destination; `*` = scheduled, not live),
 the next trains to Bourgoin-Jallieu, and the trains arriving at Part-Dieu between 17:00 and 19:00.
 If the data is more than 30 minutes old, it shows a warning.

@@ -83,20 +83,64 @@ function upcomingPassages(list) {
     .map(x => x.p);
 }
 
-// Une ligne "T3  14:02↑  14:10↓" ; un passage annulé affiche "Annulé" en rouge.
-function passageLine(w, line, list) {
-  const next = list.slice(0, 3);
-  if (next.length === 0) {
-    addLine(w, `${line}  aucun passage`, 13, false, Color.gray());
+// Passages groupés par destination ("destination_name", sinon la ligne), groupes dans
+// l'ordre de leur prochain passage : 2 groupes au plus par ligne, 2 passages par groupe,
+// 6 passages au total (chaque groupe en reçoit un avant qu'un groupe en ait deux).
+function groupPassages(list) {
+  const groups = new Map();
+  for (const p of list) {
+    const key = `${p.line}|${p.destination_name || ""}`;
+    if (!groups.has(key)) {
+      const title = p.destination_name ? `Vers ${p.destination_name}` : p.line;
+      groups.set(key, { line: p.line, title, all: [], rows: [] });
+    }
+    groups.get(key).all.push(p);
+  }
+  const perLine = {};
+  const shown = [...groups.values()].filter(g => {
+    perLine[g.line] = (perLine[g.line] || 0) + 1;
+    return perLine[g.line] <= 2;
+  });
+  let total = 0;
+  for (let i = 0; i < 2; i++) {
+    for (const g of shown) {
+      if (total < 6 && g.all[i]) {
+        g.rows.push(g.all[i]);
+        total++;
+      }
+    }
+  }
+  return shown.filter(g => g.rows.length > 0);
+}
+
+// Un groupe : "Vers …" en gris, puis une ligne "T3  23:59" par passage.
+function passageGroup(column, group) {
+  addLine(column, group.title, 10, true, Color.gray());
+  for (const p of group.rows) {
+    const row = column.addStack();
+    row.spacing = 6;
+    addLine(row, p.line, 11, false);
+    if (p.cancelled) addLine(row, "Annulé", 12, true, Color.red());
+    else addLine(row, `${p.time}${p.source === "scheduled" ? "*" : ""}`, 12, true);
+  }
+}
+
+// Les groupes sont placés deux par deux, côte à côte, pour tenir dans le widget.
+function passageGroups(w, list) {
+  const groups = groupPassages(list);
+  if (groups.length === 0) {
+    addLine(w, "aucun passage", 12, false, Color.gray());
     return;
   }
-  const row = w.addStack();
-  row.spacing = 8;
-  addLine(row, line, 13, false);
-  for (const p of next) {
-    const arrow = p.direction === "outbound" ? "↑" : "↓";
-    if (p.cancelled) addLine(row, `Annulé${arrow}`, 13, false, Color.red());
-    else addLine(row, `${p.time}${arrow}${p.source === "scheduled" ? "*" : ""}`, 13, false);
+  for (let i = 0; i < groups.length; i += 2) {
+    const line = w.addStack();
+    line.topAlignContent();
+    for (const group of groups.slice(i, i + 2)) {
+      const column = line.addStack();
+      column.layoutVertically();
+      column.size = new Size(140, 0);
+      passageGroup(column, group);
+    }
   }
 }
 
@@ -136,13 +180,13 @@ async function buildWidget() {
   // Tram T3 / T6 à Gare de Villeurbanne
   const upcoming = upcomingPassages(passages.data);
   addLine(w, "Tram · Gare de Villeurbanne", 11, true, Color.orange());
-  for (const line of ["T3", "T6"]) passageLine(w, line, upcoming.filter(p => p.line === line));
+  passageGroups(w, upcoming.filter(p => p.line === "T3" || p.line === "T6"));
 
   w.addSpacer(4);
 
   // Bus TB12 ; les anciens fichiers n'ont pas toujours "stop_name".
   addLine(w, "Bus · Montchat Place Ronde", 11, true, Color.orange());
-  passageLine(w, "TB12", upcoming.filter(p =>
+  passageGroups(w, upcoming.filter(p =>
     p.line === "TB12" && (!p.stop_name || p.stop_name === "Montchat Place Ronde")));
 
   w.addSpacer(6);

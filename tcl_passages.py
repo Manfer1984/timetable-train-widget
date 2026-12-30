@@ -38,6 +38,12 @@ STOPS = {
 LINES = {"T3", "T6", "TB12"}
 STOP_PREFIX = "ActIV:StopArea:SP:"
 STOP_SUFFIX = ":SYTRAL"
+# Short destination names by destination stop ID (TCL GTFS), used by the widgets as group headers.
+DESTINATIONS = {
+    "46207": "Meyzieu", "48285": "La Doua", "50260": "Kimmerling",
+    "45848": "Part-Dieu Villette", "47287": "Debourg", "47323": "Mermoz",
+    "44038": "Part-Dieu V.Merle",
+}
 
 
 def fetch():
@@ -122,6 +128,7 @@ def passages(all_journeys, now):
                 "stop_name": STOPS[stop_id],
                 "direction": j.get("DirectionRef", {}).get("value", ""),
                 "destination_id": destination_id,
+                "destination_name": DESTINATIONS.get(destination_id, ""),
                 "time": when.astimezone(PARIS).strftime("%H:%M") if when else None,
                 "source": source,
                 "cancelled": is_cancelled(j) or is_cancelled(call),
