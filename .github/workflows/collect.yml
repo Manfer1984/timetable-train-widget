@@ -95,5 +95,15 @@ jobs:
         with:
           path: site
 
+      # GitHub sometimes answers "Found 0 artifact(s)" right after the upload: retry once after a pause.
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Retry deploy once
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
