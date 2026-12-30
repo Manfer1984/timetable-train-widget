@@ -43,7 +43,7 @@ jobs:
           python3 -I tcl_passages.py --json > site/tcl_raw.json || tcl_ok=0
           python3 -I ter_trains.py --json > site/ter_raw.json || ter_ok=0
           TCL_OK="$tcl_ok" TER_OK="$ter_ok" python3 -I - <<'PY'
-          import datetime, json, os, sys, time, urllib.request
+          import datetime, json, os, sys, time, urllib.request, zoneinfo
           now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
           owner, repo = os.environ["GITHUB_REPOSITORY"].split("/", 1)
           published = f"https://{owner.lower()}.github.io/{repo}/"
@@ -71,13 +71,23 @@ jobs:
           for flag, script, src, name in (("TCL_OK", "tcl_passages.py", "site/tcl_raw.json", "passages.json"),
                                           ("TER_OK", "ter_trains.py", "site/ter_raw.json", "trains.json")):
               dst = "site/" + name
+              ok = False
               if os.environ[flag] == "1":
                   try:
                       with open(src, encoding="utf-8") as f:
-                          write(dst, {"generated_at": now, "data": json.load(f)})
-                      continue
+                          data = json.load(f)
+                      # An empty passages list during service hours (06:00-23:00 Paris) is reported
+                      # as an error; the last good file is kept. Night-time empty lists are normal.
+                      hour = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Paris")).hour
+                      if name == "passages.json" and not data and 6 <= hour < 23:
+                          print(f"::error title=TCL passages empty::{script} returned no passages during service hours.")
+                      else:
+                          write(dst, {"generated_at": now, "data": data})
+                          ok = True
                   except ValueError as e:
                       print(f"ERROR: {script} printed invalid JSON: {e}", file=sys.stderr)
+              if ok:
+                  continue
               print(f"ERROR: {script} failed, {name} is not updated.", file=sys.stderr)
               if os.path.exists(dst):
                   print(f"Keeping the existing {name}.", file=sys.stderr)

@@ -65,6 +65,12 @@ private val TRAM_GROUPS = listOf(
         badges = intArrayOf(R.id.group_badge_3_1, R.id.group_badge_3_2),
         times = intArrayOf(R.id.group_time_3_1, R.id.group_time_3_2),
     ),
+    GroupIds(
+        header = R.id.group_header_4,
+        rows = intArrayOf(R.id.group_row_4_1, R.id.group_row_4_2),
+        badges = intArrayOf(R.id.group_badge_4_1, R.id.group_badge_4_2),
+        times = intArrayOf(R.id.group_time_4_1, R.id.group_time_4_2),
+    ),
 )
 private val BUS_GROUPS = listOf(
     GroupIds(
