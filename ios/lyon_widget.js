@@ -170,12 +170,6 @@ async function buildWidget() {
 
   const stale = ageMin(passages.generated_at) > STALE_MIN;
 
-  // En-tête
-  const head = w.addStack();
-  head.addSpacer();
-  const h = addLine(head, "Villeurbanne · Part-Dieu", 13, true, Color.cyan());
-  head.addSpacer();
-  w.addSpacer(4);
 
   // Tram T3 / T6 à Gare de Villeurbanne
   const upcoming = upcomingPassages(passages.data);
@@ -219,6 +213,9 @@ async function buildWidget() {
 const widget = await buildWidget();
 if (config.runsInWidget) {
   Script.setWidget(widget);
+} else if (args.widgetParameter) {
+  // Lancé par un appui sur le widget (paramètre "refresh") : pas d'aperçu plein écran.
+  // Le widget se met à jour à l'écran d'accueil.
 } else {
   await widget.presentLarge();
 }
